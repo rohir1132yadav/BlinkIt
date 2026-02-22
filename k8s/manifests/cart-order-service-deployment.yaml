@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cart-order-service
+  labels:
+    app: cart-order-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cart-order-service
+  template:
+    metadata:
+      labels:
+        app: cart-order-service
+    spec:
+      containers:
+      - name: cart-order-service
+        image: blinkit-cart-order-service:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8003
+        env:
+        - name: MONGODB_URL
+          value: "mongodb://mongodb:27017"
+        - name: SECRET_KEY
+          value: "your-secret-key-change-in-production"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cart-order-service
+  labels:
+    app: cart-order-service
+spec:
+  type: NodePort
+  ports:
+  - port: 8003
+    targetPort: 8003
+    nodePort: 30003
+  selector:
+    app: cart-order-service
